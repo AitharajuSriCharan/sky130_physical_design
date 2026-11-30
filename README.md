@@ -6,6 +6,7 @@
 [![Simulation](https://img.shields.io/badge/Simulation-Icarus%20Verilog%20%7C%20GTKWave-2ea44f.svg)](https://github.com/steveicarus/iverilog)
 [![Synthesis](https://img.shields.io/badge/Synthesis-Yosys%20%7C%20Berkeley%20ABC-f68a1e.svg)](https://github.com/YosysHQ/yosys)
 [![Tapeout](https://img.shields.io/badge/Tapeout%20Signoff-100%25%20Complete%20(GDSII)-brightgreen.svg)](#-tapeout-silicon-summary)
+[![3D Viewer](https://img.shields.io/badge/3D%20Viewer-Live%20WebGL%20Demo-9cf.svg)](https://htmlpreview.github.io/?https://github.com/AitharajuSriCharan/sky130_physical_design/blob/main/picorv32a_3d_viewer.html)
 [![Master Regression](https://img.shields.io/badge/Master%20Regression-100%25%20Passing-brightgreen.svg)](#-1-click-master-regression--reproducibility)
 [![Standard Cells](https://img.shields.io/badge/Standard%20Cells-sky130__fd__sc__hd-blueviolet.svg)](#-silicon-cell-mapping--ppa-benchmark-summary)
 
@@ -165,8 +166,12 @@ Antenna Protection           : 514 Diodes Inserted Clamping Charge on Long Metal
 ```
 
 ### 🌐 Interactive 3D WebGL Silicon Viewer
-Explore Claire Wolf's 32-bit RISC-V core in full 3D interactive hardware directly in your web browser:
-- Open [`picorv32a_3d_viewer.html`](./picorv32a_3d_viewer.html) in any modern web browser.
+
+Experience Claire Wolf's 32-bit RISC-V core in full 3D interactive hardware directly in your web browser:
+
+👉 **[🚀 Launch Live 3D Silicon Viewer (1-Click WebGL Demo)](https://htmlpreview.github.io/?https://github.com/AitharajuSriCharan/sky130_physical_design/blob/main/picorv32a_3d_viewer.html)**
+
+- Or clone/download and open [`picorv32a_3d_viewer.html`](./picorv32a_3d_viewer.html) locally in any modern web browser.
 - **Features:** 360° orbit rotation, multi-metal layer explosion slider, individual layer toggling (`li1`, `met1`–`met5`), and coordinate inspection.
 
 ## 📊 Silicon Cell Mapping & PPA Benchmark Summary

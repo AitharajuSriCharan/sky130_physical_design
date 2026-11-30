@@ -119,6 +119,13 @@ OpenROAD's Antenna Rule Checker verified antenna ratios across all metal layers 
 
 ---
 
+### 🌐 Live Interactive 3D WebGL Silicon Viewer
+
+Experience the complete 3D layout directly in your browser:
+
+👉 **[🚀 Launch Live 3D Silicon Viewer (1-Click WebGL Demo)](https://htmlpreview.github.io/?https://github.com/AitharajuSriCharan/sky130_physical_design/blob/main/picorv32a_3d_viewer.html)**
+
+---
 ## 4. Visual Layout Inspection in KLayout
 
 ### 4.1 Full Core GDSII View ($557.31\,\mu\text{m} \times 568.03\,\mu\text{m}$)

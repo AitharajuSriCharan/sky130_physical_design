@@ -107,6 +107,14 @@ gspice ({pdR} = 127\,	ext{ps}$, {pdF} = 77\,	ext{ps}$).
    - Worst-case clock skew contained to **0.28 ns (280 ps)** with **+12.89 ns** Setup Slack margin and **+0.19 ns** Hold Slack margin.
    - Physical clock buffer legalization verified in Magic VLSI layout views.
 
+8. **[Module 08: Global & Detailed Routing (TritonRoute)](./08_Global_and_Detailed_Routing/)**
+   - End-to-end multi-layer routing across all 5 metal interconnect layers (li1, met1, met2, met3, met4, met5).
+   - Standard cell row gap filling using ins_fill_cells (35,796 subcells placed, ensuring continuous VPWR/VGND and N-well bias).
+   - Global routing with **FastRoute** (3D G-Cell congestion analysis and antenna diode insertion).
+   - Detailed routing using **TritonRoute** with negotiated-congestion rip-up and re-route algorithm.
+   - Achieved **0 DRC Violations** across **10,263 electrical nets**, **92,982 physical vias**, and **659,669 um (65.96 cm)** of interconnect wire.
+   - Verified 13.3 MB routed DEF in Magic VLSI layout views.
+
 ---
 
 ## 📊 Silicon Cell Mapping & PPA Benchmark Summary

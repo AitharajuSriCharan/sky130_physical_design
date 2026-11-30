@@ -1,0 +1,250 @@
+ picorv32a_332/HI
+ picorv32a_333/HI
+ picorv32a_334/HI
+ picorv32a_335/HI
+ picorv32a_336/HI
+ picorv32a_337/HI
+ picorv32a_338/HI
+ picorv32a_339/HI
+ picorv32a_340/HI
+ picorv32a_341/HI
+ picorv32a_342/HI
+ picorv32a_343/HI
+ picorv32a_344/HI
+ picorv32a_345/HI
+ picorv32a_346/HI
+ picorv32a_347/HI
+ picorv32a_348/HI
+ picorv32a_349/HI
+ picorv32a_350/HI
+ picorv32a_351/HI
+ picorv32a_352/HI
+ picorv32a_353/HI
+ picorv32a_354/HI
+ picorv32a_355/HI
+ picorv32a_356/HI
+ picorv32a_357/HI
+ picorv32a_358/HI
+ picorv32a_359/HI
+ picorv32a_360/HI
+ picorv32a_361/HI
+ picorv32a_362/HI
+ picorv32a_363/HI
+ picorv32a_364/HI
+ picorv32a_365/HI
+ picorv32a_366/HI
+ picorv32a_367/HI
+ picorv32a_368/HI
+ picorv32a_369/HI
+ picorv32a_370/HI
+ picorv32a_371/HI
+ picorv32a_372/HI
+ picorv32a_373/HI
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 297
+max fanout violation count 128
+max cap violation count 1
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================
+Warning: There are 106 unconstrained endpoints.
+  eoi[0]
+  eoi[10]
+  eoi[11]
+  eoi[12]
+  eoi[13]
+  eoi[14]
+  eoi[15]
+  eoi[16]
+  eoi[17]
+  eoi[18]
+  eoi[19]
+  eoi[1]
+  eoi[20]
+  eoi[21]
+  eoi[22]
+  eoi[23]
+  eoi[24]
+  eoi[25]
+  eoi[26]
+  eoi[27]
+  eoi[28]
+  eoi[29]
+  eoi[2]
+  eoi[30]
+  eoi[31]
+  eoi[3]
+  eoi[4]
+  eoi[5]
+  eoi[6]
+  eoi[7]
+  eoi[8]
+  eoi[9]
+  mem_addr[0]
+  mem_addr[1]
+  mem_la_addr[0]
+  mem_la_addr[1]
+  pcpi_insn[0]
+  pcpi_insn[10]
+  pcpi_insn[11]
+  pcpi_insn[12]
+  pcpi_insn[13]
+  pcpi_insn[14]
+  pcpi_insn[15]
+  pcpi_insn[16]
+  pcpi_insn[17]
+  pcpi_insn[18]
+  pcpi_insn[19]
+  pcpi_insn[1]
+  pcpi_insn[20]
+  pcpi_insn[21]
+  pcpi_insn[22]
+  pcpi_insn[23]
+  pcpi_insn[24]
+  pcpi_insn[25]
+  pcpi_insn[26]
+  pcpi_insn[27]
+  pcpi_insn[28]
+  pcpi_insn[29]
+  pcpi_insn[2]
+  pcpi_insn[30]
+  pcpi_insn[31]
+  pcpi_insn[3]
+  pcpi_insn[4]
+  pcpi_insn[5]
+  pcpi_insn[6]
+  pcpi_insn[7]
+  pcpi_insn[8]
+  pcpi_insn[9]
+  pcpi_valid
+  trace_data[0]
+  trace_data[10]
+  trace_data[11]
+  trace_data[12]
+  trace_data[13]
+  trace_data[14]
+  trace_data[15]
+  trace_data[16]
+  trace_data[17]
+  trace_data[18]
+  trace_data[19]
+  trace_data[1]
+  trace_data[20]
+  trace_data[21]
+  trace_data[22]
+  trace_data[23]
+  trace_data[24]
+  trace_data[25]
+  trace_data[26]
+  trace_data[27]
+  trace_data[28]
+  trace_data[29]
+  trace_data[2]
+  trace_data[30]
+  trace_data[31]
+  trace_data[32]
+  trace_data[33]
+  trace_data[34]
+  trace_data[35]
+  trace_data[3]
+  trace_data[4]
+  trace_data[5]
+  trace_data[6]
+  trace_data[7]
+  trace_data[8]
+  trace_data[9]
+  trace_valid
+checks_report_end
+power_report
+
+===========================================================================
+ report_power
+============================================================================
+======================= Fastest Corner ===================================
+
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             4.17e-03   1.90e-03   2.47e-08   6.07e-03  24.8%
+Combinational          6.95e-03   1.14e-02   9.01e-08   1.84e-02  75.2%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  1.11e-02   1.33e-02   1.15e-07   2.45e-02 100.0%
+                          45.5%      54.5%       0.0%
+
+======================= Slowest Corner ===================================
+
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             2.84e-03   1.26e-03   2.37e-05   4.13e-03  24.5%
+Combinational          5.06e-03   7.59e-03   5.09e-05   1.27e-02  75.5%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  7.91e-03   8.84e-03   7.46e-05   1.68e-02 100.0%
+                          47.0%      52.6%       0.4%
+
+======================= Typical Corner ===================================
+
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             3.61e-03   1.60e-03   1.35e-08   5.22e-03  24.7%
+Combinational          6.24e-03   9.67e-03   5.61e-08   1.59e-02  75.3%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  9.85e-03   1.13e-02   6.96e-08   2.11e-02 100.0%
+                          46.6%      53.4%       0.0%
+
+power_report_end
+skew_report
+
+===========================================================================
+report_clock_skew
+============================================================================
+Clock clk
+Latency      CRPR       Skew
+_16735_/CLK ^
+   2.60
+_16744_/CLK ^
+   1.87     -0.11       0.62
+
+skew_report_end
+summary_report
+
+===========================================================================
+report_tns
+============================================================================
+tns 0.00
+
+===========================================================================
+report_wns
+============================================================================
+wns 0.00
+
+===========================================================================
+report_worst_slack -max (Setup)
+============================================================================
+worst slack 10.43
+
+===========================================================================
+report_worst_slack -min (Hold)
+============================================================================
+worst slack 0.05
+summary_report_end
+[WARNING] Did not save OpenROAD database!
+Writing SDF files for all corners…
+Writing SDF for the Fastest corner to /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/routing/mca/process_corner_nom/picorv32a.Fastest.sdf…
+Writing SDF for the Slowest corner to /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/routing/mca/process_corner_nom/picorv32a.Slowest.sdf…
+Writing SDF for the Typical corner to /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/routing/mca/process_corner_nom/picorv32a.Typical.sdf…
+Writing timing models for all corners…
+Writing timing models for the Fastest corner to /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/routing/mca/process_corner_nom/picorv32a.Fastest.lib…
+Writing timing models for the Slowest corner to /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/routing/mca/process_corner_nom/picorv32a.Slowest.lib…
+Writing timing models for the Typical corner to /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/routing/mca/process_corner_nom/picorv32a.Typical.lib…

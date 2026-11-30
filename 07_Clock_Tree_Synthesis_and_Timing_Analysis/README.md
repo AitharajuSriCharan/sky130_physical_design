@@ -67,21 +67,69 @@ $$\text{Slack}_{\text{hold}} = (T_{\text{cq}} + T_{\text{comb(min)}}) - (T_{\tex
 
 ---
 
-## 3. TritonCTS Architecture & Algorithm
+## 3. TritonCTS Execution & Terminal Verification
 
-TritonCTS utilizes an **RC-Constrained Clustering & H-Tree Synthesis** algorithm:
+![TritonCTS Execution](./images/01_triton_cts_openlane_run.jpg)
 
-1. **Sink Identification:** Identifies all $1,596$ register clock pins (`CLK`) in `picorv32a`.
-2. **Characterization LUT:** Evaluates wire lengths, load capacitances, and buffer drive capabilities to establish permissible delay and slew bounds.
-3. **Sink Clustering:** Groups sink pins into geometric clusters (target size: $15\text{--}25$ sinks per cluster, max diameter: $50\,\mu\text{m}$).
-4. **Buffer Sizing & Insertion:** Places leaf buffers close to cluster centroids and constructs an H-Tree topology upstream using `sky130_fd_sc_hd__clkbuf_8`, `clkbuf_4`, `clkbuf_2`, and a root buffer `clkbuf_16`.
-5. **Physical Legalization:** Invokes OpenDP to place new buffer cells into free standard cell row sites without disturbing surrounding core logic.
+TritonCTS was invoked interactively inside OpenLane using:
+```tcl
+package require openlane
+source /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/config.tcl
+set ::env(LIB_CTS) $::env(cts_tmpfiles)/cts.lib
+set ::env(LIB_CTS_FASTEST) $::env(cts_tmpfiles)/cts-fastest.lib
+set ::env(LIB_CTS_SLOWEST) $::env(cts_tmpfiles)/cts-slowest.lib
+set ::env(CURRENT_DEF) /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/placement/picorv32a.def
+set ::env(CURRENT_ODB) /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/placement/picorv32a.odb
+set ::env(CURRENT_SDC) /openlane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/tmp/placement/9-resizer.sdc
+run_cts
+```
 
 ---
 
-## 4. Measured Silicon & Timing Signoff Metrics
+## 4. Quantitative Timing Reports & Silicon Metrics
 
-The quantitative results extracted from `15-cts.log` and `16-cts_sta.log` are tabulated below:
+### 4.1 Sink Coverage & Clock Skew Verification
+![Buffer Count and Skew Report](./images/02_cts_buffer_count_and_skew_report.png)
+
+```text
+cts_report
+[INFO CTS-0003] Total number of Clock Roots: 1.
+[INFO CTS-0004] Total number of Buffers Inserted: 229.
+[INFO CTS-0005] Total number of Clock Subnets: 229.
+[INFO CTS-0006] Total number of Sinks: 1596.
+cts_report_end
+
+report_clock_skew
+Clock clk
+Latency      CRPR       Skew
+_16735_/CLK ^
+   1.09
+_16744_/CLK ^
+   0.77     -0.04       0.28
+skew_report_end
+```
+
+### 4.2 Post-CTS Static Timing Analysis (OpenSTA) — Slack & Power
+![CTS STA Slack and Power Summary](./images/03_cts_sta_slack_and_power_summary.png)
+
+```text
+report_tns
+tns 0.00
+
+report_wns
+wns 0.00
+
+report_worst_slack -max (Setup)
+worst slack 12.89
+
+report_worst_slack -min (Hold)
+worst slack 0.19
+
+report_design_area
+Design area 115954 u^2 39% utilization.
+```
+
+### 4.3 Consolidated PPA & Silicon Datasheet
 
 | Architectural Metric | Measured Value | Foundry Signoff Specification | Margin / Status |
 | :--- | :--- | :--- | :--- |
@@ -102,9 +150,9 @@ The quantitative results extracted from `15-cts.log` and `16-cts_sta.log` are ta
 
 ---
 
-## 5. Post-CTS Physical Layout Inspection in Magic VLSI
+## 5. Physical Layout Verification in Magic VLSI
 
-To verify clock buffer legalization in Magic:
+We loaded the post-CTS layout DEF into Magic VLSI with the official SkyWater technology file:
 ```bash
 cd /home/aravi/OpenLane/designs/picorv32a/runs/RUN_2026.11.20_06.07.38/results/cts/
 magic -T /home/aravi/.ciel/sky130A/libs.tech/magic/sky130A.tech \
@@ -112,10 +160,20 @@ magic -T /home/aravi/.ciel/sky130A/libs.tech/magic/sky130A.tech \
       def read picorv32a.def &
 ```
 
-Inside Magic `tkcon`:
-* Find clock buffer instances: `findbox sky130_fd_sc_hd__clkbuf_`
-* Center view: `view`
-* Identify highlighted cell: `what` $\implies$ `sky130_fd_sc_hd__clkbuf_8` placed in row sites without overlap.
+### 5.1 Leaf Clock Buffer & DFF Sink Inspection (`clkbuf_4`)
+![Magic Clock Buffer 4 Layout](./images/04_magic_clkbuf_4_and_dff_sinks.jpg)
+
+* **Instance Identified:** `_07832_` (`sky130_fd_sc_hd__clkbuf_4`) placed at coordinate `(+356 +460)`.
+* **Surrounding Sequential Logic:** Tightly grouped around D-Flip-Flops `_16508_`, `_16509_`, `_16510_`, and `_16950_` (`sky130_fd_sc_hd__dfxtp_1`).
+* **Trunk Feeder:** Driven directly by leaf trunk buffer `clkbuf_leaf_85_clk` (`sky130_fd_sc_hd__clkbuf_16`).
+* **DRC Status:** Clean `[✔ DRC]` status with 0 violations.
+
+### 5.2 Branch Clock Buffer & Foundry DRC Verification (`clkbuf_8`)
+![Magic Clock Buffer 8 Layout](./images/05_magic_clkbuf_8_and_drc_clean.jpg)
+
+* **Instance Identified:** `_08510_` (`sky130_fd_sc_hd__clkbuf_8`) placed at coordinate `(+228 +450)`.
+* **Silicon Alignment:** Cleanly placed in standard cell rows alongside well-taps (`TAP_3894`), branch buffers (`clkbuf_leaf_68_clk`), and DFFs (`_16818_`).
+* **Verification Banner:** `No errors found.` with `[✔ DRC]` green banner.
 
 ---
 

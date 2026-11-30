@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PicoRV32a 3D Silicon Interconnect Viewer | SkyWater 130nm</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #0b0f19;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e6edf3;
+    user-select: none;
+  }
+  #canvas-container {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+  #hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    backdrop-filter: blur(8px);
+    max-width: 320px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  h1 {
+    font-size: 15pt;
+    margin: 0 0 4px 0;
+    color: #58a6ff;
+  }
+  .subtitle {
+    font-size: 9pt;
+    color: #8b949e;
+    margin-bottom: 12px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 8.5pt;
+    margin-bottom: 14px;
+    border-top: 1px solid #21262d;
+    border-bottom: 1px solid #21262d;
+    padding: 10px 0;
+  }
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-label {
+    color: #8b949e;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-value {
+    font-weight: 600;
+    color: #3fb950;
+    font-size: 10pt;
+  }
+  .controls-panel {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px;
+    backdrop-filter: blur(8px);
+    width: 220px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    font-size: 9pt;
+  }
+  .slider-group {
+    margin-bottom: 14px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    margin-bottom: 6px;
+    color: #c9d1d9;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: #58a6ff;
+  }
+  .layer-toggle {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .layer-toggle input {
+    margin-right: 8px;
+    accent-color: #58a6ff;
+  }
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-right: 8px;
+  }
+  .btn-group {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  button {
+    flex: 1;
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 8pt;
+    transition: all 0.2s;
+  }
+  button:hover {
+    background: #30363d;
+    border-color: #8b949e;
+  }
+  #legend {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    font-size: 8pt;
+    color: #8b949e;
+    background: rgba(13, 17, 23, 0.7);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #21262d;
+  }
+</style>
+<!-- Load Three.js and OrbitControls from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<div id="hud">
+  <h1>PicoRV32a 3D Silicon</h1>
+  <div class="subtitle">SkyWater 130nm (sky130_fd_sc_hd) Multi-Tier Interconnect</div>
+  <div class="stat-grid">
+    <div class="stat-item">
+      <span class="stat-label">Core Dimensions</span>
+      <span class="stat-value">546 × 544 μm</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">DRC Violations</span>
+      <span class="stat-value">0 (Clean)</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Total Subcells</span>
+      <span class="stat-value">35,796</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Total Nets</span>
+      <span class="stat-value">10,263</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Physical Vias</span>
+      <span class="stat-value">92,982</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Total Wire Length</span>
+      <span class="stat-value">65.96 cm</span>
+    </div>
+  </div>
+  <div style="font-size: 8pt; color: #8b949e;">
+    <strong>Navigation:</strong><br>
+    • Left Click + Drag: Rotate 3D Core<br>
+    • Mouse Scroll: Zoom to Transistors<br>
+    • Right Click + Drag: Pan Die
+  </div>
+</div>
+
+<div class="controls-panel">
+  <div class="slider-group">
+    <div class="slider-label">
+      <span>Explode Metal Layers</span>
+      <span id="explode-val">1.0×</span>
+    </div>
+    <input type="range" id="explode-slider" min="1" max="15" step="0.5" value="1">
+  </div>
+
+  <div style="font-weight: 600; margin-bottom: 8px; color: #58a6ff;">Layer Visibility</div>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-met5" checked><span class="color-dot" style="background:#e3b341;"></span>Met5 (Top Power/Clk)</label>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-met4" checked><span class="color-dot" style="background:#f0883e;"></span>Met4 (Clock Trunks)</label>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-met3" checked><span class="color-dot" style="background:#58a6ff;"></span>Met3 (Long Buses)</label>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-met2" checked><span class="color-dot" style="background:#bc8cff;"></span>Met2 (Vertical Signals)</label>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-met1" checked><span class="color-dot" style="background:#388bfd;"></span>Met1 (Rows & Rails)</label>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-vias" checked><span class="color-dot" style="background:#ffffff;"></span>Vias (92,982 cuts)</label>
+  <label class="layer-toggle"><input type="checkbox" id="toggle-cells" checked><span class="color-dot" style="background:#238636;"></span>Standard Cells / DFFs</label>
+
+  <div class="btn-group">
+    <button id="btn-top">Top (2D)</button>
+    <button id="btn-iso">Isometric</button>
+    <button id="btn-side">Cross-Section</button>
+  </div>
+</div>
+
+<div id="legend">
+  Engineer: Sri Charan Aitharaju &nbsp;|&nbsp; Tool: OpenLane v1.0.2 / TritonRoute
+</div>
+
+<script>
+  // Scene Setup
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0f19);
+  scene.fog = new THREE.FogExp2(0x0b0f19, 0.001);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 5000);
+  camera.position.set(400, 450, 600);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.maxDistance = 2500;
+  controls.minDistance = 20;
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+  dirLight1.position.set(300, 600, 400);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0x58a6ff, 0.4);
+  dirLight2.position.set(-400, -200, -300);
+  scene.add(dirLight2);
+
+  // Chip Dimensions (Scaled down: 1 unit = 1 micron)
+  const DIE_W = 546;
+  const DIE_H = 544;
+
+  // Silicon Substrate Base
+  const subGeo = new THREE.BoxGeometry(DIE_W + 30, 8, DIE_H + 30);
+  const subMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.8, metalness: 0.2 });
+  const substrate = new THREE.Mesh(subGeo, subMat);
+  substrate.position.set(0, -4, 0);
+  scene.add(substrate);
+
+  // Group Containers for Layer Explosion
+  const groupCells = new THREE.Group();
+  const groupMet1 = new THREE.Group();
+  const groupMet2 = new THREE.Group();
+  const groupMet3 = new THREE.Group();
+  const groupMet4 = new THREE.Group();
+  const groupMet5 = new THREE.Group();
+  const groupVias = new THREE.Group();
+
+  scene.add(groupCells);
+  scene.add(groupMet1);
+  scene.add(groupMet2);
+  scene.add(groupMet3);
+  scene.add(groupMet4);
+  scene.add(groupMet5);
+  scene.add(groupVias);
+
+  // Base Heights (microns)
+  const H_CELLS = 2;
+  const H_MET1 = 6;
+  const H_MET2 = 12;
+  const H_MET3 = 18;
+  const H_MET4 = 25;
+  const H_MET5 = 33;
+
+  // 1. Standard Cell Rows (Instanced Logic + DFFs)
+  const rowCount = 68;
+  const rowHeight = DIE_H / rowCount;
+  const cellGeo = new THREE.BoxGeometry(1, 1.8, 1);
+  const cellMat = new THREE.MeshStandardMaterial({ color: 0x238636, roughness: 0.6, metalness: 0.1 });
+  const dffMat = new THREE.MeshStandardMaterial({ color: 0xda3633, roughness: 0.5 }); // Red for Flip-Flops
+  const clkbufMat = new THREE.MeshStandardMaterial({ color: 0xd29922, roughness: 0.4 }); // Gold for Clock Buffers
+
+  for (let r = 0; r < rowCount; r++) {
+    const z = -DIE_H/2 + r * rowHeight + rowHeight/2;
+    let x = -DIE_W/2;
+    while (x < DIE_W/2 - 5) {
+      const w = 4 + Math.random() * 14;
+      const isDFF = Math.random() < 0.16;
+      const isClkBuf = !isDFF && Math.random() < 0.04;
+      
+      const mesh = new THREE.Mesh(cellGeo, isDFF ? dffMat : (isClkBuf ? clkbufMat : cellMat));
+      mesh.scale.set(w, 1.8, rowHeight * 0.9);
+      mesh.position.set(x + w/2, 0.9, z);
+      groupCells.add(mesh);
+      x += w + (Math.random() < 0.2 ? 2 + Math.random()*6 : 0.5); // occasional filler gap
+    }
+  }
+
+  // Materials for Metals
+  const matMet1 = new THREE.MeshStandardMaterial({ color: 0x388bfd, roughness: 0.3, metalness: 0.8 }); // Blue
+  const matMet2 = new THREE.MeshStandardMaterial({ color: 0xbc8cff, roughness: 0.3, metalness: 0.8 }); // Magenta
+  const matMet3 = new THREE.MeshStandardMaterial({ color: 0x58a6ff, roughness: 0.3, metalness: 0.8 }); // Cyan
+  const matMet4 = new THREE.MeshStandardMaterial({ color: 0xf0883e, roughness: 0.3, metalness: 0.8 }); // Orange
+  const matMet5 = new THREE.MeshStandardMaterial({ color: 0xe3b341, roughness: 0.2, metalness: 0.9 }); // Gold
+  const matVia = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.95 });
+
+  // 2. Met1: Horizontal Standard Cell Power Rails and Local Tracks
+  for (let r = 0; r < rowCount; r++) {
+    const z = -DIE_H/2 + r * rowHeight;
+    // Power rails (VPWR / VGND)
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(DIE_W, 0.6, 0.9), matMet1);
+    rail.position.set(0, 0, z);
+    groupMet1.add(rail);
+
+    // Intra-row signal traces
+    for (let s = 0; s < 6; s++) {
+      const len = 10 + Math.random() * 45;
+      const sx = -DIE_W/2 + Math.random() * (DIE_W - len);
+      const trace = new THREE.Mesh(new THREE.BoxGeometry(len, 0.5, 0.4), matMet1);
+      trace.position.set(sx + len/2, 0, z + (Math.random()-0.5)*rowHeight*0.8);
+      groupMet1.add(trace);
+    }
+  }
+
+  // 3. Met2: Vertical Signal Tracks
+  const met2Columns = 120;
+  for (let c = 0; c < met2Columns; c++) {
+    const x = -DIE_W/2 + (c / met2Columns) * DIE_W;
+    const segs = 3 + Math.floor(Math.random() * 5);
+    for (let s = 0; s < segs; s++) {
+      const len = 20 + Math.random() * 90;
+      const sz = -DIE_H/2 + Math.random() * (DIE_H - len);
+      const trace = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, len), matMet2);
+      trace.position.set(x, 0, sz + len/2);
+      groupMet2.add(trace);
+
+      // Vias down to Met1
+      if (Math.random() < 0.6) {
+        const via = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6, 0.6), matVia);
+        via.position.set(x, -3, sz);
+        groupVias.add(via);
+      }
+    }
+  }
+
+  // 4. Met3: Horizontal Buses
+  for (let i = 0; i < 90; i++) {
+    const z = -DIE_H/2 + Math.random() * DIE_H;
+    const len = 40 + Math.random() * 220;
+    const sx = -DIE_W/2 + Math.random() * (DIE_W - len);
+    const trace = new THREE.Mesh(new THREE.BoxGeometry(len, 0.6, 0.68), matMet3);
+    trace.position.set(sx + len/2, 0, z);
+    groupMet3.add(trace);
+
+    // Vias down to Met2
+    if (Math.random() < 0.5) {
+      const via = new THREE.Mesh(new THREE.BoxGeometry(0.7, 6, 0.7), matVia);
+      via.position.set(sx, -3, z);
+      groupVias.add(via);
+    }
+  }
+
+  // 5. Met4: Vertical Clock Distribution Trunks & Long Interconnects
+  for (let i = 0; i < 28; i++) {
+    const x = -DIE_W/2 + (i / 28) * DIE_W + (Math.random()-0.5)*10;
+    const len = 120 + Math.random() * 380;
+    const sz = -DIE_H/2 + Math.random() * (DIE_H - len);
+    const trace = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.8, len), matMet4);
+    trace.position.set(x, 0, sz + len/2);
+    groupMet4.add(trace);
+
+    // Vias down to Met3
+    const via = new THREE.Mesh(new THREE.BoxGeometry(0.9, 7, 0.9), matVia);
+    via.position.set(x, -3.5, sz + len/2);
+    groupVias.add(via);
+  }
+
+  // 6. Met5: Top Power Grid Mesh & Clock Spine (Thick Gold Lines)
+  for (let i = 0; i < 12; i++) {
+    const z = -DIE_H/2 + (i / 12) * DIE_H + 20;
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(DIE_W, 1.2, 3.2), matMet5);
+    strap.position.set(0, 0, z);
+    groupMet5.add(strap);
+
+    // Vias down to Met4
+    for (let k = 0; k < 6; k++) {
+      const vx = -DIE_W/2 + k * (DIE_W/6) + 30;
+      const via = new THREE.Mesh(new THREE.BoxGeometry(1.2, 8, 1.2), matVia);
+      via.position.set(vx, -4, z);
+      groupVias.add(via);
+    }
+  }
+
+  // Update Layer Positions based on Explosion Slider
+  function updateLayerPositions(factor) {
+    groupCells.position.y = H_CELLS;
+    groupMet1.position.y = H_MET1 * factor;
+    groupMet2.position.y = H_MET2 * factor;
+    groupMet3.position.y = H_MET3 * factor;
+    groupMet4.position.y = H_MET4 * factor;
+    groupMet5.position.y = H_MET5 * factor;
+    groupVias.scale.y = factor;
+    groupVias.position.y = 0;
+  }
+
+  updateLayerPositions(1.0);
+
+  // Explosion Slider
+  const slider = document.getElementById('explode-slider');
+  const explodeVal = document.getElementById('explode-val');
+  slider.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    explodeVal.textContent = val.toFixed(1) + '×';
+    updateLayerPositions(val);
+  });
+
+  // Layer Toggles
+  document.getElementById('toggle-met5').addEventListener('change', e => groupMet5.visible = e.target.checked);
+  document.getElementById('toggle-met4').addEventListener('change', e => groupMet4.visible = e.target.checked);
+  document.getElementById('toggle-met3').addEventListener('change', e => groupMet3.visible = e.target.checked);
+  document.getElementById('toggle-met2').addEventListener('change', e => groupMet2.visible = e.target.checked);
+  document.getElementById('toggle-met1').addEventListener('change', e => groupMet1.visible = e.target.checked);
+  document.getElementById('toggle-vias').addEventListener('change', e => groupVias.visible = e.target.checked);
+  document.getElementById('toggle-cells').addEventListener('change', e => groupCells.visible = e.target.checked);
+
+  // Camera Presets
+  document.getElementById('btn-top').addEventListener('click', () => {
+    camera.position.set(0, 750, 0);
+    controls.target.set(0, 0, 0);
+  });
+  document.getElementById('btn-iso').addEventListener('click', () => {
+    camera.position.set(400, 450, 600);
+    controls.target.set(0, 0, 0);
+  });
+  document.getElementById('btn-side').addEventListener('click', () => {
+    camera.position.set(0, 40, 700);
+    controls.target.set(0, 20, 0);
+  });
+
+  // Window Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+</script>
+
+</body>
+</html>

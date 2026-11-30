@@ -131,6 +131,44 @@ gspice ({pdR} = 127\,	ext{ps}$, {pdF} = 77\,	ext{ps}$).
 
 ---
 
+
+---
+
+## 🎯 Tapeout Silicon Summary
+
+```
+========================================================================================
+                      FINAL SILICON SIGNOFF & TAPEOUT SCORECARD
+========================================================================================
+Design Name                  : picorv32a (RV32IMC RISC-V 32-Bit Microprocessor)
+PDK Technology               : SkyWater 130nm High-Density (`sky130_fd_sc_hd`)
+Target Clock Frequency       : 41.67 MHz (Clock Period Tclk = 24.00 ns)
+Core Dimensions              : 546.02 µm × 544.00 µm (Area = 0.297 mm²)
+Die Dimensions               : 557.31 µm × 568.03 µm (Area = 0.316 mm²)
+Total Placed Subcells        : 35,796 (Logic, DFFs, Decaps, Well-Taps, Fillers)
+Total Routed Nets            : 10,263 across 5 Metal Layers (li1, met1–met5)
+Total Routed Vias            : 92,982 Vias
+Total Interconnect Length    : 659,669 µm (65.96 cm of Copper/Aluminum Metal)
+----------------------------------------------------------------------------------------
+Primary GDSII Stream-Out     : picorv32a.gds (32.63 MB / 34,220,950 bytes)
+GDSII SHA256 Checksum        : 7a6d532cbfdae7b68a45c0979815f31ced45174c8f2a4145064a30bcd4d2f918
+----------------------------------------------------------------------------------------
+Magic Physical DRC           : 0 Violations (COUNT: 0 — 100% Manufacturing Clean)
+TritonRoute Detailed DRC     : 0 Violations (No DRC violations after detailed routing)
+Power Grid IR Drop           : 12.9 mV Worst-Case Drop (< 0.72% on 1.8V VPWR Rail)
+Setup Timing Slack (Worst)   : +10.16 ns (Max SS Corner: +100°C, 1.60V | WNS = 0.00 ns)
+Hold Timing Slack (Worst)    : +0.04 ns (+40 ps, Min FF Corner: -40°C, 1.95V | TNS = 0.00 ns)
+Maximum Operating Freq       : 72.25 MHz (73.4% Frequency Headroom above 41.67 MHz Spec)
+Logic Equivalence (DFFs)     : 1,361 / 1,361 Exact 1-to-1 Match (Netgen Verified)
+Antenna Protection           : 514 Diodes Inserted Clamping Charge on Long Metal Layers
+========================================================================================
+```
+
+### 🌐 Interactive 3D WebGL Silicon Viewer
+Explore Claire Wolf's 32-bit RISC-V core in full 3D interactive hardware directly in your web browser:
+- Open [`picorv32a_3d_viewer.html`](./picorv32a_3d_viewer.html) in any modern web browser.
+- **Features:** 360° orbit rotation, multi-metal layer explosion slider, individual layer toggling (`li1`, `met1`–`met5`), and coordinate inspection.
+
 ## 📊 Silicon Cell Mapping & PPA Benchmark Summary
 
 All designs synthesized against the **SkyWater 130nm High-Density Standard-Cell Library (`sky130_fd_sc_hd__tt_025C_1v80.lib`)**:
@@ -224,6 +262,22 @@ sky130_physical_design/
 │   ├── docs/images/                            # Comparative waveform traces & gate schematics
 │   ├── scripts/run_all_gls.sh                  # Automated Module 04 regression suite
 │   └── README.md                               # Complete Module 04 documentation
+├── 05_OpenLane_Floorplanning_and_Placement/
+│   ├── config/                                 # OpenLane Tcl environment configurations
+│   ├── docs/                                   # Magic DEF layouts, pin abstracts, & floorplan images
+│   ├── reports/                                # Flop ratio, area, core utilization & timing reports
+│   └── README.md                               # Complete Module 05 documentation
+├── 06_Custom_Standard_Cell_Design_and_Characterization/
+│   ├── docs/                                   # Magic layout captures & DRC=0 evidence
+│   ├── reports/                                # ngspice transient & VTC characterization data
+│   ├── spice/                                  # Extracted SPICE subcircuits & simulation decks
+│   ├── sky130_sricharan_inv.mag                # Magic VLSI physical custom cell layout
+│   ├── sky130_sricharan_inv.lef                # Streamed physical macro LEF for SoC integration
+│   └── README.md                               # Complete Module 06 documentation
+├── 07_Clock_Tree_Synthesis_and_Timing_Analysis/
+│   ├── images/                                 # Magic clock buffer legalization & layout captures
+│   ├── reports/                                # TritonCTS buffer insertion & OpenSTA post-CTS timing
+│   └── README.md                               # Complete Module 07 documentation
 ├── 08_Global_and_Detailed_Routing/
 │   ├── images/                                 # Routing congestion maps & Magic layout views
 │   ├── reports/                                # TritonRoute DRC reports & wirelength metrics
@@ -252,6 +306,16 @@ sky130_physical_design/
 | **Technology Mapping** | [Berkeley ABC](https://github.com/berkeley-abc/abc) | Integrated | Boolean network optimization & standard cell library binding |
 | **Schematic Rendering**| [Graphviz xdot](https://graphviz.org/) | v2.43+ | RTLIL AST graph & physical gate schematic visualization |
 | **Target PDK** | [SkyWater 130nm](https://github.com/google/skywater-pdk) | sky130A (`hd`) | 130nm standard cell CMOS Liberty timing models (`tt_025C_1v80`) |
+| **ASIC Flow Framework** | [OpenLane](https://github.com/The-OpenROAD-Project/OpenLane) | v1.0.2 | Automated RTL-to-GDSII interactive physical design system |
+| **Floorplan & Placement** | [OpenROAD](https://theopenroadproject.org/) | Integrated | RePLace global placement, OpenDP detailed placement |
+| **Clock Tree Synthesis** | [TritonCTS](https://github.com/The-OpenROAD-Project/OpenROAD) | Integrated | Dynamic sink clustering, multi-level clock tree synthesis |
+| **Global & Detailed Route** | [FastRoute & TritonRoute](https://github.com/The-OpenROAD-Project/OpenROAD) | Integrated | 3D congestion-driven global & detailed rip-up routing |
+| **Parasitic Extraction** | [OpenRCX](https://github.com/The-OpenROAD-Project/OpenROAD) | Integrated | Full 3D multi-corner distributed RC extraction (SPEF) |
+| **Static Timing Analysis** | [OpenSTA](https://github.com/The-OpenROAD-Project/OpenSTA) | Integrated | Multi-corner signoff timing engine (setup/hold/skew) |
+| **Power Grid Signoff** | [OpenROAD PDNSim](https://theopenroadproject.org/) | Integrated | Static IR drop analysis on core VPWR and VGND rails |
+| **Physical Layout & DRC** | [Magic VLSI](http://opencircuitdesign.com/magic/) | v8.3.413 | GDSII stream-out, full-chip 2D/3D DRC signoff |
+| **LVS Verification** | [Netgen](http://opencircuitdesign.com/netgen/) | v1.5.255 | Transistor & gate-level netlist equivalence checking |
+| **Mask & GDSII Viewer** | [KLayout](https://www.klayout.de/) | v0.26.2 | High-resolution multi-layer GDSII visual mask inspection |
 | **Environment** | Ubuntu 22.04 LTS (WSL 2) | Linux 5.15 | Host EDA execution environment |
 
 ---

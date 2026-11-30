@@ -1,0 +1,9 @@
+LVS reports:
+    net count difference = 110
+    device count difference = 64
+    unmatched nets = 559
+    unmatched devices = 204
+    unmatched pins = 246
+    property failures = 0
+
+Total errors = 1183

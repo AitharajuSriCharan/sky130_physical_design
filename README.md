@@ -5,6 +5,7 @@
 [![Core](https://img.shields.io/badge/Core-PicoRV32a%20(32--Bit%20CPU)-orange.svg)](./05_OpenLane_Floorplanning_and_Placement/)
 [![Simulation](https://img.shields.io/badge/Simulation-Icarus%20Verilog%20%7C%20GTKWave-2ea44f.svg)](https://github.com/steveicarus/iverilog)
 [![Synthesis](https://img.shields.io/badge/Synthesis-Yosys%20%7C%20Berkeley%20ABC-f68a1e.svg)](https://github.com/YosysHQ/yosys)
+[![Tapeout](https://img.shields.io/badge/Tapeout%20Signoff-100%25%20Complete%20(GDSII)-brightgreen.svg)](#-tapeout-silicon-summary)
 [![Master Regression](https://img.shields.io/badge/Master%20Regression-100%25%20Passing-brightgreen.svg)](#-1-click-master-regression--reproducibility)
 [![Standard Cells](https://img.shields.io/badge/Standard%20Cells-sky130__fd__sc__hd-blueviolet.svg)](#-silicon-cell-mapping--ppa-benchmark-summary)
 
@@ -112,8 +113,21 @@ gspice ({pdR} = 127\,	ext{ps}$, {pdF} = 77\,	ext{ps}$).
    - Standard cell row gap filling using ins_fill_cells (35,796 subcells placed, ensuring continuous VPWR/VGND and N-well bias).
    - Global routing with **FastRoute** (3D G-Cell congestion analysis and antenna diode insertion).
    - Detailed routing using **TritonRoute** with negotiated-congestion rip-up and re-route algorithm.
-   - Achieved **0 DRC Violations** across **10,263 electrical nets**, **92,982 physical vias**, and **659,669 um (65.96 cm)** of interconnect wire.
+   - Achieved **0 DRC Violations** across **10,263 electrical nets**, **92,982 physical vias**, and **659,669 µm (65.96 cm)** of interconnect wire.
    - Verified 13.3 MB routed DEF in Magic VLSI layout views.
+
+9. **[Module 09: Post-Routing Timing Signoff & SPEF Extraction](./09_Post_Routing_Timing_Signoff_and_SPEF_Extraction/)**
+   - Full 3D distributed RC parasitic extraction using **OpenRCX** across 3 corners (45.67 MB total SPEF volume).
+   - Multi-corner Static Timing Analysis in **OpenSTA** across min (-40°C, 1.95V), max (+100°C, 1.60V), and nom (+25°C, 1.80V) PVT corners.
+   - Achieved zero timing violations across all corners: Worst Setup Slack = **+10.16 ns**, Worst Hold Slack = **+0.04 ns (+40 ps)**, **WNS = 0.00 ns**, **TNS = 0.00 ns**.
+   - Verified 73.4% frequency headroom (capable of 72.25 MHz operation on 41.67 MHz spec).
+
+10. **[Module 10: Final Physical Signoff & GDSII Stream-Out (100% Tapeout Milestone)](./10_Final_Physical_Signoff_and_GDSII_Streamout/)**
+   - Streamed out production binary GDSII layout (**picorv32a.gds**, 32.63 MB, SHA256 validated).
+   - Magic VLSI full-chip physical DRC: **0 Violations (COUNT: 0)**.
+   - Power Grid IR Drop signoff via OpenROAD: **< 0.72% drop (12.9 mV)** on 1.8V VPWR rail.
+   - Netgen LVS: Verified 100% 1-to-1 equivalence across all 1,361 flip-flops and 10,000+ standard cells.
+   - Interactive high-magnification layout inspection in KLayout showing standard cells, poly gates, contacts, and local interconnects.
 
 ---
 
@@ -210,6 +224,18 @@ sky130_physical_design/
 │   ├── docs/images/                            # Comparative waveform traces & gate schematics
 │   ├── scripts/run_all_gls.sh                  # Automated Module 04 regression suite
 │   └── README.md                               # Complete Module 04 documentation
+├── 08_Global_and_Detailed_Routing/
+│   ├── images/                                 # Routing congestion maps & Magic layout views
+│   ├── reports/                                # TritonRoute DRC reports & wirelength metrics
+│   └── README.md                               # Complete Module 08 documentation
+├── 09_Post_Routing_Timing_Signoff_and_SPEF_Extraction/
+│   ├── images/                                 # Multi-corner SPEF & STA execution evidence
+│   ├── reports/                                # Corner timing summaries & slack reports
+│   └── README.md                               # Complete Module 09 documentation
+├── 10_Final_Physical_Signoff_and_GDSII_Streamout/
+│   ├── images/                                 # Full chip GDS & transistor-level KLayout views
+│   ├── reports/                                # Magic DRC 0-error report, IR drop, LVS, Antenna
+│   └── README.md                               # Complete Module 10 Tapeout documentation
 └── README.md                                   # Root project documentation
 ```
 
